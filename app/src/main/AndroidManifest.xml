@@ -25,6 +25,8 @@
         </intent>
         <package android:name="com.htc.luminaos" />
         <package android:name="com.softwinner.awlivetv" />
+        <package android:name="com.softwinner.miracastReceiver" />
+        <package android:name="com.toofifi.lineserver" />
     </queries>
 
     <application

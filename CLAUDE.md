@@ -72,16 +72,22 @@ RoldOS currently runs only on the projector.
 | Open a stock menu | Broadcast `com.htc.intent.action.<X>` explicitly to `com.htc.luminaos/.receiver.ProjectModeReceiver` (e.g. `OPEN_MAIN_SETTINGS`, `OPEN_WIFI_SETTINGS`, `OPEN_MANUAL_KEYSTONE`, `OPEN_SOURCE`) |
 | Projection page | `ProjectActivity` is **not exported**. Open `OPEN_MAIN_SETTINGS`, then `HomeKeyService` clicks node `com.htc.luminaos:id/rl_project` (text fallback "Projection") |
 | Switch to HDMI | Start `com.softwinner.awlivetv/.MainActivity` with extra `input_source=HDMI1` (the chip declares HDMI1–3 + CVBS but only one HDMI port exists) |
-| Catch the Home key | The stock firmware ignores the default-home setting; `HomeKeyService` filters `KEYCODE_HOME` and also bounces back when `com.htc.luminaos.activity.MainActivity` appears |
+| Catch the Home key | The stock firmware ignores the default-home setting; `HomeKeyService` filters `KEYCODE_HOME` and also bounces back when `com.htc.luminaos.activity.MainActivity` appears (unless the Original launcher tile set `allowStockHome()`; the next Home press clears it) |
+| Cast apps | Wireless Cast = `com.softwinner.miracastReceiver/.Miracast`, Wired Cast = `com.toofifi.lineserver/.ui.MainActivity`. Both hidden from All apps |
+
+**Never test Wireless Cast over wireless adb:** the Miracast receiver switches the
+projector's Wi-Fi to direct mode and drops it off the network (adb goes offline
+until it's closed).
 
 ## Code map
 
-- `MainActivity` builds the UI in code (top bar with clock + Close button;
-  rows Favorites / All apps / Settings), loads apps on one background thread,
+- `MainActivity` builds the UI in code (top bar with clock + "Close all apps" text
+  pill; rows Favorites / All apps / Settings), loads apps on one background thread,
   stores favorites (package names) in SharedPreferences `roldos`.
 - `TileArt` does all drawing: `appBanner` (generated per-app banners from the
-  icon's dominant color), `settingsBanner` (Calibration / Change input / Settings /
-  Wi-Fi line icons), `CloseIcon`.
+  icon's dominant color) and `settingsBanner` with `Kind` = CALIBRATION, HDMI,
+  WIRELESS_CAST, WIRED_CAST, SETTINGS, WIFI, ORIGINAL_HOME (line icons, one gradient
+  each). Keep new system tiles in this same family so the brand stays consistent.
 - `HomeKeyService` (accessibility): Home key + stock-home bounce + Calibration click.
 - Focus: Android's geometric search can't reach the top-right button from left
   tiles, so Up from the first row and Down from the button are routed by hand in
